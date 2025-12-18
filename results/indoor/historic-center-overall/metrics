@@ -1,0 +1,36 @@
+Width compliance:
+  balanced_accuracy: 0.973
+  precision_compliant: 0.000
+  recall_compliant: 0.000
+  f1_compliant: 0.000
+  precision_noncompliant: 1.000
+  recall_noncompliant: 0.973
+  f1_noncompliant: 0.986
+  f1_macro: 0.493
+Tread compliance:
+  balanced_accuracy: 0.884
+  precision_compliant: 0.000
+  recall_compliant: 0.000
+  f1_compliant: 0.000
+  precision_noncompliant: 1.000
+  recall_noncompliant: 0.884
+  f1_noncompliant: 0.938
+  f1_macro: 0.469
+Riser–Tread relation:
+  balanced_accuracy: 0.897
+  precision_compliant: 0.000
+  recall_compliant: 0.000
+  f1_compliant: 0.000
+  precision_noncompliant: 1.000
+  recall_noncompliant: 0.897
+  f1_noncompliant: 0.946
+  f1_macro: 0.473
+Over staircase compliance:
+  balanced_accuracy: 0.993
+  precision_compliant: 0.000
+  recall_compliant: 0.000
+  f1_compliant: 0.000
+  precision_noncompliant: 1.000
+  recall_noncompliant: 0.993
+  f1_noncompliant: 0.997
+  f1_macro: 0.498

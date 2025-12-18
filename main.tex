@@ -1,0 +1,1304 @@
+\documentclass[10pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{adjustbox}
+\usepackage[table]{xcolor}
+
+\title{A Robotic System for Monitoring Architectural Accessibility}
+\author{Mehdi Raza Khorasani}
+\institute{University of Genoa}
+\date{18 December 2025}
+
+\begin{document}
+
+% Slide 1: Title Slide
+\begin{frame}
+\titlepage
+\vspace{1em}
+  \centering
+  \small
+  Supervisor: Prof.\ Antonio Sgorbissa\\
+  Co-supervisors: Omotoye Shamsudeen Adekoya, Ali Yousefi
+\end{frame}
+
+% PART 1: INTRODUCTION AND MOTIVATION
+\section{Introduction and Motivation}
+% Slide 2: Problem Opening
+\begin{frame}{The Context}
+How can cities systematically ensure that public infrastructure meets accessibility standards?
+\end{frame}
+
+\begin{frame}{Types of Architectural Barriers}
+
+\begin{itemize}
+  \item Staircases without ramps or elevators
+  \item Ramps with slopes exceeding safe limits
+  \item Narrow corridors and doorways
+  \item Uneven surfaces and transitions
+  \item Missing handrails and safety features
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Why Focus on Staircases?}
+
+\begin{itemize}
+  \item Most common barrier type in urban areas
+  \item Require multiple checks
+  \item Have well-defined regulatory constraints
+  \item Require high precision
+\end{itemize}
+\end{frame}
+
+
+% Slide 2: The Problem
+\begin{frame}{Problem Statement}
+
+\textbf{Current Situation}
+\begin{itemize}
+  \item Manual inspections: Slow, Inconsistent
+  \item Existing tools: verify digital designs, not built infrastructure
+  \item Gap: No scalable solution for monitoring actual staircases
+\end{itemize}
+\vspace{0.4cm}
+\textbf{Italian Ministerial Decree of 14 June 1989, n. 236}
+\begin{itemize}
+    \item Specifies regulatory requirements for Staircases, Ramps, and corridors.
+    \item width $\geq 1.2m$
+    \item tread depth $\geq 0.3m$
+    \item riser tread relationship: $0.62m \leq 2 \times h + d \leq 0.64m$
+\end{itemize}
+
+\end{frame}
+
+% \begin{frame}{Ministerial Decree 1989, n. 236}
+% Specifies the exact regulatory parameters for staircases: 
+%     \begin{itemize}
+
+%     \end{itemize}
+%     Other specs: tactile strips, guardrail, handrail, second handrail, rail extensions.
+
+% \end{frame}
+
+% Slide 3: Research Objectives
+\begin{frame}{Research Objectives}
+
+\textbf{Objective 1: Build and Validate Complete System (Real time operation)}
+\begin{itemize}
+  \item Develop integrated robotic platform with RGB-D sensing
+  \item Evaluate performance across real-world deployment scenarios
+\end{itemize}
+
+\vspace{0.25cm}
+\textbf{Objective 2: Assess Technology Limits}
+\begin{itemize}
+  \item Test the precision of Intel RealSense D435 against regulatory requirements (10-15 mm)
+  \item Identify optical and algorithmic constraints
+\end{itemize}
+
+\vspace{0.25cm}
+\textbf{Objective 3: Determine Feasibility for Deployment}
+\begin{itemize}
+  \item Analyze computational and operational bottlenecks
+  \item Evaluate scalability to municipal-level infrastructure audits
+\end{itemize}
+
+\end{frame}
+
+
+
+
+
+% PART 2: SYSTEM ARCHITECTURE
+\section{System Architecture}
+\begin{frame}{System Architecture}
+
+% The system separates concerns (SoC) into four layers:
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/4 layer arc2.png}
+\caption{Our Four-Layer Architecture}
+\end{figure}
+% \vspace{0.2cm}
+% \small
+% \textbf{Data Acquisition} (RGB-D sensors) $\rightarrow$ \textbf{Processing} (Point cloud analysis) $\rightarrow$ \textbf{Compliance} (Regulatory checks) $\rightarrow$ \textbf{Presentation} (User interface)
+\end{frame}
+
+
+% % Slide 4: System Overview
+% \begin{frame}{System Overview}
+
+% \textbf{Dual-Mode Operation:}
+% \begin{itemize}
+%   \item Simulation: Gazebo environment for development and testing
+%   \item Real-world: Field deployment with robot and remote processing
+% \end{itemize}
+% \vspace{0.3cm}
+
+% \textbf{Integrated Platform:}
+% \begin{itemize}
+%   \item Teleoperated Boston Dynamics Spot quadruped robot
+%   \item Intel RealSense D435 RGB-D sensor + Jetson Nano edge computing
+%   \item ROS2-based system integration across all components
+%   \item MySQL database for persistent storage
+% \end{itemize}
+% \end{frame}
+
+% \begin{frame}{System Architecture}
+%     \begin{figure}[h]
+% \centering
+% % ADD FIGURE HERE: Four contributions visual
+% \includegraphics[width=1\textwidth]{figures/High level system arch.png}
+% \caption{High level system overview}
+% \end{figure}
+% \end{frame}
+
+
+
+% Slide 4.5: Robot Platform and Simulation Strategy
+\begin{frame}{Robot Platform and Simulation Strategy}
+
+\textbf{Hardware Platform: Boston Dynamics Spot}
+\begin{itemize}
+  \item TeleOperated Quadruped robot: access to stairs and uneven terrain
+  \item Intel RealSense RGB-D camera, NVIDIA Jetson Nano (edge), WiFi Networking
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Why Simulation?}
+\begin{itemize}
+  \item Real-world testing alone insufficient: cannot generate enough compliant and non-compliant cases
+  \item Need controlled ground truth for algorithm validation
+  \item Testing only in field yields limited dataset and difficult debugging
+  \item System to generate specific staircase simulation dataset essential
+\end{itemize}
+
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.4\textwidth]{results/robot/robot-annotated.pdf}
+    \caption{Robot Platform}
+  \end{figure}
+\end{frame}
+
+
+% % PART 3: EXPERIMENTAL SETUP
+% \begin{frame}{Simulation Setup}
+
+% \begin{itemize}
+%   \item 60 distinct staircase configurations
+%   \item 30 compliant, 30 non-compliant
+%   \item Controlled conditions, perfect ground truth
+% \end{itemize}
+
+% \vspace{0.3cm}
+
+% % \begin{figure}
+% % \centering
+% % \resizebox{!}{0.2\textwidth}{
+% % \begin{tabular}{ccc}
+% % \includegraphics[width=0.28\textwidth]{results/simulation/valid_1.png} &
+% % \includegraphics[width=0.28\textwidth]{results/simulation/valid_2.png} &
+% % \includegraphics[width=0.28\textwidth]{results/simulation/valid_3.png} \\[3pt]
+
+% % \includegraphics[width=0.28\textwidth]{results/simulation/valid_4.png} &
+% % \includegraphics[width=0.28\textwidth]{results/simulation/valid_5.png} &
+% % \includegraphics[width=0.28\textwidth]{results/simulation/invalid_1.png} \\[3pt]
+
+% % \includegraphics[width=0.28\textwidth]{results/simulation/invalid_2.png} &
+% % \includegraphics[width=0.28\textwidth]{results/simulation/invalid_3.png} &
+% % \includegraphics[width=0.28\textwidth]{results/simulation/invalid_4.png}
+% % \end{tabular}
+% % }
+% % \caption{Gallery of Simulated Staircase Environments (replace pics with gz env)}
+% % \end{figure}
+% \begin{figure}
+%   \centering
+%   \includegraphics[width=0.6\textwidth]{figures/simulation-env.png}
+%     \caption{Simulation Environments in Gazebo}
+% \end{figure}
+
+% \end{frame}
+
+% \begin{frame}{Robot Setup}
+
+% \end{frame}
+
+% Slide 5: Core Components
+\begin{frame}{Core Components}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=1\textwidth]{figures/core comp.png}
+\caption{System Core Components and Integration}
+\end{figure}
+\end{frame}
+
+
+% Slide 6: ROS2 Middleware and Data Flow
+\begin{frame}{ROS2 Stack}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/ros2_middleware.png}
+\caption{ROS2 Components}
+\end{figure}
+\end{frame}
+
+
+\begin{frame}{Processing Service: Staircase Detection}
+\textbf{Graph-Based Detection Algorithm:}
+\begin{itemize}
+  \item Understands staircases as connected sequences, not isolated planes (robust to occlusions and viewpoint variations)
+  \item Automatically orders steps and filters anomalies using topological constraints
+  \item Extracts three key dimensions: riser height, tread depth, width with claimed accuracy of ±5-10 mm in controlled conditions
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Real-Time Pipeline Integration:}
+\begin{itemize}
+  \item Containerized Docker service with req/res interface
+  \item Measurements persisted to database.
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Reference:} Westfechtel et al. Robust stairway-detection and localization method for mobile robots using a graph-based model and competing initializations (2018)
+\end{frame}
+
+% \begin{frame}{Highlights of ROS2 Middleware}
+% \textbf{Key Nodes:}
+% \begin{itemize}
+%   \item \textbf{pcsaver}: Captures and stores point clouds
+%   \item \textbf{Orchestrator}: Coordinates processing pipeline
+%   \item \textbf{rvizpanel}: Interactive dashboard for operators
+%   \item \textbf{dbreader}: Retrieves historical data and metrics
+% \end{itemize}
+% \end{frame}
+
+
+
+
+% \begin{frame}{Data Flow Pipeline}
+%     \textbf{Key Components:}
+% \begin{itemize}
+%   \item Robot captures point clouds via RGB-D camera
+%   \item Point clouds stored in MySQL database
+%   \item Processing service extracts dimensional metrics
+%   \item Compliance service evaluates regulatory requirements
+%   \item Results published to visualization dashboard
+% \end{itemize}
+% \end{frame}
+
+
+
+
+
+
+% \begin{frame}<overlay specification>
+%   add real world data collection
+%   add db design and brief schema
+% \end{frame}
+
+
+
+
+\begin{frame}{Demo}
+    play demo video
+\end{frame}
+
+
+% Slide 8: Evaluation Metrics
+\begin{frame}{Evaluation Metrics}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Metric Category} & \textbf{Evaluation Methods} \\
+\hline
+\textbf{Dimensional Accuracy} & Absolute error in mm (scatter, histograms, box plots) \\
+\hline
+\textbf{Compliance Classification} & Balanced accuracy, precision, recall, F1-score \\
+\hline
+% \textbf{Regulatory Compliance} & Width (min 90 cm), tread depth (min 30 cm), Blondel formula (62-64 cm) \\
+% \hline
+\end{tabular}
+\caption{Evaluation Metrics Summary}
+\end{table}
+
+\end{frame}
+
+
+% PART 4: KEY RESULTS
+\section{Experimental Results}
+
+% Slide 9: Simulation Performance (Baseline)
+\begin{frame}{Results: Simulation}
+  \begin{table}[ht]
+\centering
+\begin{adjustbox}{width=0.6\textwidth}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Dimension} & \textbf{Median Error} & \textbf{Description} \\ \hline
+\textbf{Riser Height} & 2.5 mm & Stable \\ \hline
+\textbf{Tread Depth} & 1 mm & Highly Stable \\ \hline
+\textbf{Width} & 1 mm & Stable \\ \hline
+\end{tabular}
+\end{adjustbox}
+\caption{Dimensional Accuracy in Simulation}
+\end{table}
+
+% Performance varies dramatically by location and material properties.
+
+\begin{figure}
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.6\textheight},center}
+\begin{tabular}{ccc}
+\includegraphics[width=0.45\textwidth]{results/confusion_width_ok.pdf} &
+\includegraphics[width=0.45\textwidth]{results/confusion_tread_ok.pdf} &
+\includegraphics[width=0.45\textwidth]{results/confusion_riser_tread_relation_ok.pdf} \\
+(a) Width Compliance & (b) Tread Compliance & (c) Riser–Tread Relation Compliance \\
+% & \includegraphics[width=0.45\textwidth]{results/confusion_overall_ok.pdf} & \\
+% & (d) Overall Staircase Compliance & \\
+\end{tabular}
+\end{adjustbox}
+\label{fig:confusion_matrices_all}
+\end{figure}
+\end{frame}
+
+% \begin{frame}{Simulation Performance (Baseline)}
+
+% \textbf{Ideal Conditions Results (Dimensions):}
+% \begin{itemize}
+%   % \item Detection success rate: 100\%
+%   \item Sub-millimeter dimensional accuracy
+% \end{itemize}
+
+% \vspace{0.3cm}
+
+
+% \begin{figure}
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.7\textheight},center}
+% \begin{tabular}{ccc}
+% \includegraphics[width=0.32\textwidth]{results/width_boxplot.pdf} &
+% \includegraphics[width=0.32\textwidth]{results/riser_boxplot.pdf} &
+% \includegraphics[width=0.32\textwidth]{results/tread_boxplot.pdf} \\
+% (a) Width Error Distribution & (b) Riser Height Error Distribution & (c) Tread Depth Error Distribution
+% \end{tabular}
+% \end{adjustbox}
+
+% \caption{(Simulation) Distribution of Absolute Errors for Geometric Dimensions}
+% \label{sim_box_plots}
+% \end{figure}
+
+% \end{frame}
+
+% \begin{frame}{Simulation Performance (Baseline)}
+% % \textbf{Ideal Conditions Results (Compliance classification):}
+% % \begin{itemize}
+% %   \item Width compliance: Perfect
+% %   \item Tread compliance: Perfect
+% % \end{itemize}
+
+% \textbf{The Challenge Emerges:}
+% \begin{itemize}
+%   % \item Blondel formula (combined metric): Only 60.87\% recall for compliant staircases
+%   \item Narrow 2 cm tolerance band extremely sensitive to small errors
+%   % \item Already in simulation, system rejects 39\% of truly compliant designs
+% \end{itemize}
+
+% \begin{figure}
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.7\textheight},center}
+% \begin{tabular}{cc}
+% \includegraphics[width=0.45\textwidth]{results/confusion_width_ok.pdf} &
+% \includegraphics[width=0.45\textwidth]{results/confusion_tread_ok.pdf} \\
+% (a) Width Compliance & (b) Tread Compliance \\[5pt]
+% \includegraphics[width=0.45\textwidth]{results/confusion_riser_tread_relation_ok.pdf} &
+% \includegraphics[width=0.45\textwidth]{results/confusion_overall_ok.pdf} \\
+% (c) Riser–Tread Relation Compliance & (d) Overall Staircase Compliance
+% \end{tabular}
+% \end{adjustbox}
+
+% % \caption{Confusion Matrices: Ground Truth vs Algorithm for Width, Tread, Riser–Tread Relation, and Overall Staircase Compliance in Simulation}
+% \label{fig:confusion_matrices_all}
+% \end{figure}
+
+    
+% \end{frame}
+
+
+% Slide 10: Real-World Performance Gap
+\begin{frame}{Results: Real-World (Indoor)}
+\begin{table}[ht]
+\centering
+\begin{adjustbox}{width=0.6\textwidth}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Dimension} & \textbf{Median Error} & \textbf{Distribution} \\ \hline
+\textbf{Riser Height} & 60 mm & Relatively Stable \\ \hline
+\textbf{Tread Depth} & 90 mm & Relatively Stable \\ \hline
+\textbf{Width} & 90 mm & Highly Variable \\ \hline
+\end{tabular}
+\end{adjustbox}
+\caption{Dimensional Accuracy in Real World (Indoor)}
+\end{table}
+
+% Performance varies dramatically by location and material properties.
+
+\begin{figure}
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.6\textheight},center}
+\begin{tabular}{ccc}
+\includegraphics[width=0.45\textwidth]{results/indoor-combined/confusion_width_ok.pdf} &
+\includegraphics[width=0.45\textwidth]{results/indoor-combined/confusion_tread_ok.pdf} &
+\includegraphics[width=0.45\textwidth]{results/indoor-combined/confusion_riser_tread_relation_ok.pdf} \\
+(a) Width Compliance & (b) Tread Compliance & (c) Riser–Tread Relation Compliance \\
+% & \includegraphics[width=0.45\textwidth]{results/indoor-combined/confusion_overall_ok.pdf} & \\
+% & (d) Overall Staircase Compliance & \\
+\end{tabular}
+\end{adjustbox}
+\label{fig:confusion_matrices_all}
+\end{figure}
+\end{frame}
+
+
+
+
+\begin{frame}{Results: Environmental Factors}
+  \begin{table}[h]
+  \small
+\centering
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline\hline
+\textbf{Condition} 
+& \multicolumn{2}{c|}{\textbf{\cellcolor{red!20}Width err (mm)}} 
+& \multicolumn{2}{c|}{\textbf{\cellcolor{green!20}Height err (mm)}} 
+& \multicolumn{2}{c|}{\textbf{\cellcolor{yellow!20}Depth err (mm)}} \\
+\cline{2-7}
+& \textbf{Median} & \textbf{Range}
+& \textbf{Median} & \textbf{Range}
+& \textbf{Median} & \textbf{Range} \\
+\hline\hline
+
+% ===================== Surface Texture =====================
+\multicolumn{7}{|l|}{\textbf{Surface Texture}} \\
+\hline
+Dark Matte
+& 80 & 0--650
+& \cellcolor{green}30 & 0--160
+& \cellcolor{green}40 & 0--120 \\
+\hline
+Polished Marble
+& \cellcolor{green}25 & 0--300
+& 65 & 10--120
+& 100 & 25--145 \\
+\hline
+Concrete
+& 1100 & 300--1400
+& \cellcolor{green}35 & 0--80
+& 450 & 200--700 \\
+\hline\hline
+
+% ===================== Viewing Angle =====================
+\multicolumn{7}{|l|}{\textbf{Viewing Angle}} \\
+\hline
+Bottom-Up
+& 1150 & 650--1400
+& \cellcolor{green}30 & 0--70
+& 500 & 300--600 \\
+\hline
+Top-Down
+& \cellcolor{green}1050 & 300--1400
+& 35 & 0--80
+& \cellcolor{green}450 & 250--700 \\
+\hline\hline
+
+% ===================== Lighting =====================
+\multicolumn{7}{|l|}{\textbf{Lighting Condition}} \\
+\hline
+Outdoor Night
+& 1050 & 400--1400
+& 35 & 0--80
+& \cellcolor{green}440 & 250--550 \\
+\hline
+Outdoor Day
+& 1050 & 250--1400
+& \cellcolor{green}30 & 0--80
+& 490 & 200--700 \\
+\hline\hline
+
+% ===================== Resolution =====================
+\multicolumn{7}{|l|}{\textbf{Image Resolution (RICE Lab)}} \\
+\hline
+848$\times$480
+& \cellcolor{green}1200 & 500--1900
+& \cellcolor{green}10 & 5--60
+& \cellcolor{green}68 & 0--100 \\
+\hline
+640$\times$480
+& 1625 & 1050--1800
+& 25 & 0--80
+& 80 & 0--200 \\
+\hline\hline
+
+% ===================== Indoor vs Outdoor =====================
+\multicolumn{7}{|l|}{\textbf{Indoor Vs Outdoor}} \\
+\hline
+Indoor
+& \cellcolor{green}90 & 0--700
+& 60 & 0--160
+& \cellcolor{green}90 & 0--130 \\
+\hline
+Outdoor
+& 1050 & 300--1400
+& \cellcolor{green}35 & 0--80
+& 450 & 200--700 \\
+\hline\hline
+\end{tabular}
+% \caption{Performance across environmental factors}
+\end{table}
+\end{frame}
+
+% Slide 11: Environmental Factors Drive Performance
+\begin{frame}{Results: Polished Marble Surface}
+
+\textbf{Material Properties: Polished Marble}
+\begin{itemize}
+  \item Systematic \underline{overestimation} on riser heights
+  \item Systematic \underline{underestimation} on tread depth
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+
+\begin{minipage}{0.3\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{results/indoor/vesuvio/riser_scatter.pdf}
+    \caption{Measured vs. Actual Riser Heights}
+\end{minipage}
+% \hfill
+\begin{minipage}{0.3\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{results/indoor/vesuvio/tread_scatter.pdf}
+    \caption{Measured vs. Actual Tread Depths}
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{results/indoor/vesuvio/width_scatter.pdf}
+    \caption{Measured vs. Actual Tread Depths}
+\end{minipage}
+% \caption{Measured vs Actual Riser Heights and Tread Depths (Indoor — Via Vesuvio)}
+\label{fig:vesuvio_scatter_plots}
+\end{figure}
+
+
+\end{frame}
+
+\begin{frame}{Results: Environmental Conditions}
+
+\begin{figure}
+\centering
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/vesuvioindoor-1.png}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/vesuvionight-1.png}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/vesuvionight-2.png}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/vesuvionight-3.png}
+\end{adjustbox}
+\\[10pt]
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/vesuvioday-1.png}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/vesuvioday-3.png}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+% Fourth Set of Images (Indoor RICE Lab)
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/ricelab-1.png}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/ricelab-2.png}
+\end{adjustbox}
+\\[10pt]
+
+\begin{adjustbox}{valign=c}
+% Fifth Set of Images (Indoor Historic Center)
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/historic_center.png}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/historiccenter-1.jpeg}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/historiccenter-2.jpeg}
+\end{adjustbox}
+\begin{adjustbox}{valign=c}
+\includegraphics[width=0.15\textwidth]{results/real-world-location-images/historiccenter-3.jpg}
+\end{adjustbox}
+
+\caption{Collected Samples in Different Environmental Conditions}
+\end{figure}
+
+\end{frame}
+
+
+% \begin{frame}{Dimensional Errors by Surface Texture}
+
+% \small
+% \centering
+% \begin{tabular}{|l|c|c|c|c|c|c|}
+% \hline
+% \textbf{Surface Texture} 
+% & \multicolumn{2}{c|}{\textbf{Width (mm)}} 
+% & \multicolumn{2}{c|}{\textbf{Height (mm)}} 
+% & \multicolumn{2}{c|}{\textbf{Depth (mm)}} \\
+% \cline{2-7}
+% & \textbf{Median} & \textbf{Range}
+% & \textbf{Median} & \textbf{Range}
+% & \textbf{Median} & \textbf{Range} \\
+% \hline
+% Dark Matte
+% & 80 & 0-650
+% & 30 & 0-160
+% & 40 & 0-120 \\
+% \hline
+% Polished Marble
+% & 25 & 0-300
+% & 65 & 10-120
+% & 100 & 25-145 \\
+% \hline
+% Concrete
+% & 1100 & 300-1400
+% & 35 & 0-80
+% & 450 & 200-700 \\
+% \hline
+% \end{tabular}
+
+% \end{frame}
+
+
+% \begin{frame}{Environmental Factors}
+
+%   % Table 1: Viewing Angle Comparison
+% \begin{table}[h]
+% \centering
+% \small
+% \begin{tabular}{|l|c|c|c|c|c|c|}
+% \hline
+% \textbf{Viewing Angle} & \multicolumn{2}{c|}{\textbf{Width (mm)}} & \multicolumn{2}{c|}{\textbf{Height (mm)}} & \multicolumn{2}{c|}{\textbf{Depth (mm)}} \\
+% \hline
+% & Median & Range & Median & Range & Median & Range \\
+% \hline
+% Bottom-Up & 1150 & 650-1400 & 30 & 0-70 & 500 & 300-600 \\
+% \hline
+% Top-Down & 1050 & 300-1400 & 35 & 0-80 & 450 & 250-700 \\
+% \hline
+% \end{tabular}
+% \caption{Dimensional Accuracy by Viewing Angle}
+% \end{table}
+
+% % \vspace{0.5cm}
+
+
+% \begin{table}[h]
+% \centering
+% \small
+% \begin{tabular}{|l|c|c|c|c|c|c|}
+% \hline
+% \textbf{Lighting} & \multicolumn{2}{c|}{\textbf{Width (mm)}} & \multicolumn{2}{c|}{\textbf{Height (mm)}} & \multicolumn{2}{c|}{\textbf{Depth (mm)}} \\
+% \hline
+% & Median & Range & Median & Range & Median & Range \\
+% \hline
+% Outdoor Night & 1050 & 400-1400 & 35 & 0-80 & 440 & 250-550 \\
+% \hline
+% Outdoor Day & 1050 & 250-1400 & 30 & 0-80 & 490 & 200-700 \\
+% \hline
+% \end{tabular}
+% \caption{Dimensional Accuracy by Lighting Condition}
+% \end{table}
+
+
+% \begin{table}[h]
+% \centering
+% \small
+% \begin{tabular}{|l|c|c|c|c|c|c|}
+% \hline
+% \textbf{Image Resolution} & \multicolumn{2}{c|}{\textbf{Width (mm)}} & \multicolumn{2}{c|}{\textbf{Height (mm)}} & \multicolumn{2}{c|}{\textbf{Depth (mm)}} \\
+% \hline
+% & Median & Range & Median & Range & Median & Range \\
+% \hline
+% 848x480 & 1200 & 500-1900 & 10 & 5-60 & 68 & 0-100 \\
+% \hline
+% 640x480 & 1625 & 1050-1800 & 25 & 0-80 & 80 & 0-200 \\
+% \hline
+% \end{tabular}
+% \caption{Dimensional Accuracy by Resolution (RICE Lab)}
+% \end{table}
+% \end{frame}
+
+
+
+
+
+
+% Slide 16: Conclusion
+\begin{frame}{Conclusion}
+
+\textbf{Key Findings}
+\begin{itemize}
+  \item Environmental factors dependence on measurements
+  \item Cannot reliably certify compliant cases
+  \item Network: latency and packet loss manageable if network controlled. 
+  \item Real time processing on edge feasible
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Use cases}
+\begin{itemize}
+  \item Multi deployment scenarios supported
+  \item Infrastructure documentation and data collection
+  \item Open research platform for algorithm development and realtime testing.
+\end{itemize}
+
+\end{frame}
+
+
+
+
+% PART 5: CONTRIBUTIONS AND IMPACT
+\section{Contributions and Impact}
+
+
+\begin{frame}{Contributions}
+
+\textbf{1. World Generator}\\
+Parametric generator of test environments based on accessibility regulations
+
+\vspace{1em}
+
+\textbf{2. Real-Time System}\\
+Operational controls, dimensional metrics, and compliance results UI
+
+\vspace{1em}
+
+\textbf{3. Microservices Architecture}\\
+Scalable, containerized services enabling flexible deployment and independent upgrades
+
+\vspace{1em}
+
+\textbf{4. ROS2 Integration}\\
+Dual-mode operation supporting both simulation and real-world deployment
+
+\vspace{1em}
+
+\textbf{5. Data Collection and Pipeline}\\
+End-to-end collection and processing of real-world and simulated datasets
+
+\end{frame}
+
+
+\section{Conclusions}
+
+% Slide 17: Limitations and Future Work
+\begin{frame}{Limitations and Future Work}
+
+\begin{table}
+\centering
+\footnotesize
+\begin{adjustbox}{max width=0.7\textwidth}
+\begin{tabular}{|p{4.2cm}|p{4.2cm}|}
+\hline
+\textbf{Limitations} & \textbf{ Future Work} \\
+\hline
+
+\textbf{Depth Sensing Precision}
+\begin{itemize}
+  % \item Riser errors: 20--80 mm
+  % \item Tread errors: 20--510 mm
+  % \item Width errors: 0--1600 mm
+  \item Exceeds regulatory tolerance (10--15 mm)
+\end{itemize}
+&
+\textbf{Multi-Modal Sensing}
+\begin{itemize}
+  \item Sensor fusion (RGB-D \& LiDAR)
+  \item 2D edge detection to complement depth
+\end{itemize} \\
+\hline
+
+\textbf{Environmental Sensitivity}
+\begin{itemize}
+  \item Reflective surfaces 
+  \item Harsh shadows
+\end{itemize}
+&
+\textbf{Adaptive Preprocessing}
+\begin{itemize}
+  \item Reflectivity-aware filtering
+  \item Shadow boundary detection
+  \item Surface-specific calibration
+\end{itemize} \\
+\hline
+
+% \textbf{Autonomous Limitations}
+% \begin{itemize}
+%   \item Width compliance: 97.6\% false rejection
+%   \item Blondel formula: Near-zero recall
+%   \item Cannot certify compliance independently
+% \end{itemize}
+% &
+% \textbf{Human-in-the-Loop Validation}
+% \begin{itemize}
+%   \item Flag high-uncertainty measurements
+%   \item Accept tool as data collection, not certification
+% \end{itemize} \\
+% \hline
+
+\end{tabular}
+\end{adjustbox}
+
+% \caption{System Limitations and Proposed Future Directions}
+\end{table}
+
+\end{frame}
+
+
+
+
+% % Slide 17: Limitations and Future Work
+% \begin{frame}{Limitations and Future Work}
+
+% \begin{table}[h]
+% \centering
+% \small
+% \begin{tabular}{|p{4cm}|p{5cm}|}
+% \hline
+% \textbf{Limitation} & \textbf{Future Work} \\
+% \hline
+% Insufficient depth precision (20-100 mm vs. 10-15 mm required) & Sensor fusion techniques, High precision Sensors (LiDAR), image processing techniques (edge detection) to compliment it \\
+% \hline
+% Width detection failures & Active sensing: structured light projection \\
+% \hline
+% Lighting sensitivity & Adaptive preprocessing algorithms \\
+% \hline
+% Cannot autonomously certify compliance & Human-in-the-loop validation workflows \\
+% \hline
+% \end{tabular}
+% \caption{Limitations and Future Directions}
+% \end{table}
+
+
+% \end{frame}
+
+
+
+% Slide 18: Thank You
+\begin{frame}[plain]
+\begin{center}
+\Large
+\textbf{Thank You for Your Attention}
+
+\vspace{1cm}
+Questions?
+
+\vspace{1cm}
+\small
+\textbf{GitHub Repositories:}\\
+\href{https://github.com/mehhdiii/accessibility-metrics-for-infrastructure-evaluation}{\small github:pipeline}\\
+\href{https://github.com/mehhdiii/jeston-ros2-realsense-docker}{\small github:jetson-edge-setup}
+\end{center}
+\end{frame}
+
+
+% \section{Appendix}
+
+% % Slide 6: Data Flow Pipeline
+% \begin{frame}{Data Flow Pipeline}
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.76\textwidth]{figures/timing-diagram.png}
+% \caption{System Temporal Diagram}
+% \end{figure}
+
+% % \vspace{0.3cm}
+
+% \end{frame}
+% \begin{frame}{Appendix: Ministerial Decree 1989, n. 236}
+% Specifies the exact regulatory parameters for staircases: 
+%     \begin{itemize}
+%         \item width $\geq 1.2m$
+%         \item tread depth $\geq 0.3m$
+%         \item riser tread relationship: $0.62m \leq 2 \times h + d \leq 0.64m$
+%     \end{itemize}
+
+%     Other specs: 
+%     \begin{itemize}
+%         \item Tactile strip: $0.3m$ before and after staircase 
+%         \item guardrail: Min height $1m$, 
+%         \item Handrail: $0.9m \leq h \leq 1.0m$
+%         \item Second handrail: min height $0.75m$
+%         \item handrail extension: $0.03m$ beyond the staircase's start and end
+%     \end{itemize}
+% \end{frame}
+
+
+% \begin{frame}{Via Vesuvio — Indoor}
+
+% \begin{figure}
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.7\textheight},center}
+% \begin{tabular}{ccc}
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioindoor-1.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioindoor-2.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioindoor-3.png}
+% \end{tabular}
+% \end{adjustbox}
+% \caption{Via Vesuvio Indoor Testing Environment}
+% \end{figure}
+
+% \end{frame}
+
+
+
+% \begin{frame}{Via Vesuvio — Outdoor (Night)}
+
+% \begin{figure}
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.7\textheight},center}
+% \begin{tabular}{cc}
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/vesuvionight-1.png} &
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/vesuvionight-2.png} \\[3pt]
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/vesuvionight-3.png} &
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/vesuvionight-4.png}
+% \end{tabular}
+% \end{adjustbox}
+% \caption{Via Vesuvio Night Testing Environment}
+% \end{figure}
+
+% \end{frame}
+
+% \begin{frame}{Via Vesuvio — Outdoor (Day)}
+
+% \begin{figure}
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.7\textheight},center}
+% \begin{tabular}{ccc}
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioday-1.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioday-2.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioday-3.png} \\[3pt]
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioday-4.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioday-5.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/vesuvioday-6.png}
+% \end{tabular}
+% \end{adjustbox}
+% \caption{Via Vesuvio Day Testing Environment}
+% \end{figure}
+
+% \end{frame}
+
+
+
+% \begin{frame}{RICE Lab — Indoor}
+
+% \begin{figure}
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.7\textheight},center}
+% \begin{tabular}{ccc}
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/ricelab-1.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/ricelab-2.png} &
+% \includegraphics[width=0.3\textwidth]{results/real-world-location-images/ricelab-3.png}
+% \end{tabular}
+% \end{adjustbox}
+% \caption{RICE Laboratory Indoor Testing Environment}
+% \end{figure}
+
+% \end{frame}
+
+
+
+% \begin{frame}{Historic Center — Indoor}
+
+% \begin{figure}
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.7\textheight},center}
+% \begin{tabular}{cc}
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/historic_center.png} &
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/historiccenter-1.jpeg} \\[3pt]
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/historiccenter-2.jpeg} &
+% \includegraphics[width=0.45\textwidth]{results/real-world-location-images/historiccenter-3.jpg}
+% \end{tabular}
+% \end{adjustbox}
+% \caption{Historic Center Indoor Testing Environment}
+% \end{figure}
+
+% \end{frame}
+
+
+
+
+% \begin{frame}{Environmental Factors Drive Performance}
+% \textbf{Lighting Effects (Outdoor Day vs Night):}
+
+% \begin{figure}[h]
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.75\textheight},center}
+
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/outdoor-day-combined/riser_boxplot.pdf}
+%     \caption{Day – Riser}
+% \end{minipage}
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/outdoor-night-combined/riser_boxplot.pdf}
+%     \caption{Night – Riser}
+% \end{minipage}
+
+% \end{adjustbox}
+
+% \caption{Riser Height Boxplots: Day vs Night}
+% \label{fig:riser_day_night}
+% \end{figure}
+
+% \end{frame}
+
+
+% \begin{frame}{Environmental Factors Drive Performance}
+% \textbf{Lighting Effects (Outdoor Day vs Night):}
+
+% \begin{figure}[h]
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.75\textheight},center}
+
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/outdoor-day-combined/tread_boxplot.pdf}
+%     \caption{Day – Tread}
+% \end{minipage}
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/outdoor-night-combined/tread_boxplot.pdf}
+%     \caption{Night – Tread}
+% \end{minipage}
+
+% \end{adjustbox}
+
+% \caption{Tread Depth Boxplots: Day vs Night}
+% \label{fig:tread_day_night}
+% \end{figure}
+
+% \end{frame}
+
+% \begin{frame}{Viewing Angle}
+%     \textbf{Bottom Up vs Top Down}
+% \begin{figure}[h]
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.75\textheight},center}
+
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/bottom-up-combined/width_boxplot.pdf}
+%     \caption{Bottom-Up – Width}
+% \end{minipage}
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/top-down-combined/width_boxplot.pdf}
+%     \caption{Top-Down – Width}
+% \end{minipage}
+
+% \end{adjustbox}
+
+% \label{fig:width_bottom_top}
+% \end{figure}
+
+
+    
+% \end{frame}
+
+% \begin{frame}{Viewing Angle}
+%     \textbf{Bottom Up vs Top Down}
+% \begin{figure}[h]
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.75\textheight},center}
+
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/bottom-up-combined/riser_boxplot.pdf}
+%     \caption{Bottom-Up – Riser}
+% \end{minipage}
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/top-down-combined/riser_boxplot.pdf}
+%     \caption{Top-Down – Riser}
+% \end{minipage}
+
+% \end{adjustbox}
+
+% \label{fig:width_bottom_top}
+% \end{figure}
+% \end{frame}
+
+% \begin{frame}{Viewing Angle}
+% \textbf{Bottom Up vs Top Down}
+
+% \begin{figure}[h]
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.75\textheight},center}
+
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/bottom-up-combined/tread_boxplot.pdf}
+%     \caption{Bottom-Up – Tread}
+% \end{minipage}
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/top-down-combined/tread_boxplot.pdf}
+%     \caption{Top-Down – Tread}
+% \end{minipage}
+
+% \end{adjustbox}
+
+% \label{fig:width_bottom_top}
+% \end{figure}
+
+    
+% \end{frame}
+
+
+% \begin{frame}{Environmental Factors Drive Performance}
+%     \vspace{0.3cm}
+% \textbf{Lighting Effects (Outdoor Day vs Night):}
+% % \begin{itemize}
+% %   \item Harsh daylight worse than low-light conditions
+% %   \item Shadows disrupt plane segmentation more than signal loss
+% %   \item Tread errors: 425 mm (well-lit night) vs 510 mm (daylight)
+% % \end{itemize}
+% \begin{figure}[h]
+% \centering
+% \begin{adjustbox}{max totalsize={\textwidth}{0.75\textheight},center}
+
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/outdoor-day-combined/width_boxplot.pdf}
+%     \caption{Day – Width}
+% \end{minipage}
+% \begin{minipage}{0.45\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/outdoor-night-combined/width_boxplot.pdf}
+%     \caption{Night – Width}
+% \end{minipage}
+
+% \end{adjustbox}
+
+% % \caption{Width Boxplots: Day vs Night}
+% \label{fig:width_day_night}
+% \end{figure}
+
+% \vspace{0.3cm}
+% \textbf{Key Insight}: Environmental factors drastically affect performance.
+
+% \end{frame}
+
+
+% \begin{frame}{Environmental Factors Drive Performance}
+% \textbf{Material Properties: Dark Matte Surface}
+
+% \begin{itemize}
+%   \item Best Performance - despite low signal
+% \end{itemize}
+
+% \begin{figure}[h]
+% \centering
+
+% \begin{minipage}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/indoor/historic-center-overall/riser_boxplot.pdf}
+%     % \caption*{(a) Scatter Plot of Measured vs. Actual Riser Heights}
+% \end{minipage}
+% % \hfill
+% \begin{minipage}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/indoor/historic-center-overall/tread_boxplot.pdf}
+%     % \caption*{(b) Scatter Plot of Measured vs. Actual Tread Depths}
+% \end{minipage}
+% \begin{minipage}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/indoor/historic-center-overall/width_boxplot.pdf}
+%     % \caption*{(b) Scatter Plot of Measured vs. Actual Tread Depths}
+% \end{minipage}
+% % \caption{Measured vs Actual Riser Heights and Tread Depths (Indoor — Via Vesuvio)}
+% \label{fig:historic_center_scatter_plots}
+% \end{figure}
+    
+% \end{frame}
+
+
+% \begin{frame}{Environmental Factors Drive Performance}
+% \begin{itemize}
+%       \item \textbf{Concrete surface - outdoors}: Worst performance due to lack of texture cues
+% \end{itemize}
+
+% \begin{figure}[h]
+% \centering
+
+% \begin{minipage}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/vesuvio-outdoor-combined/riser_boxplot.pdf}
+%     % \caption*{(a) Scatter Plot of Measured vs. Actual Riser Heights}
+% \end{minipage}
+% % \hfill
+% \begin{minipage}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/vesuvio-outdoor-combined/tread_boxplot.pdf}
+%     % \caption*{(b) Scatter Plot of Measured vs. Actual Tread Depths}
+% \end{minipage}
+% \begin{minipage}{0.3\textwidth}
+%     \centering
+%     \includegraphics[width=\textwidth]{results/outdoor/vesuvio-outdoor-combined/width_boxplot.pdf}
+%     % \caption*{(b) Scatter Plot of Measured vs. Actual Tread Depths}
+% \end{minipage}
+% % \caption{Measured vs Actual Riser Heights and Tread Depths (Indoor — Via Vesuvio)}
+% \label{fig:outdoor_combined_box_plots}
+% \end{figure}
+% \end{frame}
+% \begin{frame}{Real-World Testing Environments}
+
+% \small
+% \centering
+% \begin{adjustbox}{max width=\textwidth}
+% \begin{tabular}{|l|l|l|c|}
+% \hline
+% \textbf{Location} & \textbf{Surface Material} & \textbf{Lighting Conditions} & \textbf{Samples} \\
+% \hline
+% Indoor & Polished Marble & Controlled, specular reflections & 10 \\
+% Outdoor Night & Concrete & Street lighting, shadows & 157 \\
+% Outdoor Day & Concrete & Harsh daylight, high dynamic range & 159 \\
+% RICE Laboratory & Polished Marble & Controlled overhead lighting & 179 \\
+% Historic Center & Dark painted surfaces & Variable ambient lighting & 146 \\
+% \hline
+% \end{tabular}
+% \end{adjustbox}
+
+
+
+% \begin{figure}
+  
+% \centering
+% \includegraphics[width=0.2\textwidth]{results/real-world-location-images/measurement-demo.pdf}
+% \caption{Ground Truth collected for performance calculation}
+% \end{figure}
+
+% \end{frame}
+
+\end{document}

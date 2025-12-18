@@ -1,0 +1,15 @@
+Width compliance:
+  Accuracy: 0.071
+  Precision: 1.000
+  Recall: 0.071
+  F1-score: 0.133
+Tread compliance:
+  Accuracy: 0.214
+  Precision: 1.000
+  Recall: 0.214
+  F1-score: 0.353
+Riser–Tread relation:
+  Accuracy: 1.000
+  Precision: 0.000
+  Recall: 0.000
+  F1-score: 0.000
